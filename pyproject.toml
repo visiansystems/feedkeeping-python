@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "feedkeeping"
+dynamic = ["version"]
+description = "Official Python client for the Feedkeeping API: publish video, images and text to TikTok, Instagram, YouTube, LinkedIn, X, Threads and more with one request."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Visian Systems Ltd", email = "support@feedkeeping.com" }]
+requires-python = ">=3.8"
+dependencies = ["httpx>=0.23,<1"]
+keywords = [
+  "feedkeeping", "social media", "social media api", "posting api", "scheduler", "tiktok", "instagram",
+  "youtube", "linkedin", "twitter", "x", "threads", "bluesky", "facebook", "pinterest", "mastodon", "discord", "sdk",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Framework :: AsyncIO",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "respx>=0.20", "pytest-asyncio>=0.21"]
+
+[project.urls]
+Homepage = "https://feedkeeping.com"
+Documentation = "https://feedkeeping.com/docs"
+Repository = "https://github.com/visiansystems/feedkeeping-python"
+Issues = "https://github.com/visiansystems/feedkeeping-python/issues"
+
+[tool.hatch.version]
+path = "src/feedkeeping/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feedkeeping"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/feedkeeping", "tests", "scripts", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: runs against a real Feedkeeping API (needs FEEDKEEPING_KEY and FEEDKEEPING_API_URL)"]
+addopts = "-m 'not live'"

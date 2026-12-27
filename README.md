@@ -1,6 +1,6 @@
 # Feedkeeping for Python
 
-The official Python client for the [Feedkeeping](https://feedkeeping.com) social media posting API: publish video, images and text to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Bluesky, Discord, Telegram, Slack, Mastodon and Dev.to with **one request**. Pinterest, Reddit, Google Business and Hashnode are coming soon.
+The official Python client for the [Feedkeeping](https://feedkeeping.com) social media posting API: publish video, images and text to LinkedIn, X, Bluesky, Discord, Telegram, Slack, Mastodon and Dev.to with **one request**. YouTube works from the Feedkeeping web app only, not through the API. TikTok, Instagram, Facebook and Threads are waiting for the networks' approval, so most accounts can't connect them yet.
 
 - Sync and async clients, built on [httpx](https://www.python-httpx.org) (the only dependency).
 - Typed: every request and response, including each network's `options`, with `TypedDict`s and `py.typed`.
@@ -25,24 +25,24 @@ from feedkeeping import Feedkeeping
 fk = Feedkeeping()  # reads FEEDKEEPING_KEY
 
 post = fk.posts.create(
-    platforms=["tiktok", "youtube", "instagram"],
+    platforms=["linkedin", "x", "bluesky"],
     caption="New episode is live",
     files=["episode-clip.mp4"],
 )
 print(post)
 ```
 
-Every network answers in the same shape, so you handle one response instead of seventeen:
+Every network answers in the same shape, so you handle one response instead of eight:
 
 ```json
 {
   "id": "post_3f9c…",
   "status": "partial",
-  "platforms": ["tiktok", "youtube", "instagram"],
+  "platforms": ["linkedin", "x", "bluesky"],
   "results": {
-    "tiktok":    { "ok": true,  "status": "published", "url": "https://www.tiktok.com/@…", "error": null },
-    "youtube":   { "ok": true,  "status": "published", "url": "https://youtube.com/shorts/…", "error": null },
-    "instagram": { "ok": false, "status": "failed",    "url": null, "error": "…the network's own reason…" }
+    "linkedin": { "ok": true,  "status": "published", "url": "https://www.linkedin.com/feed/update/…", "error": null },
+    "x":        { "ok": true,  "status": "published", "url": "https://x.com/…", "error": null },
+    "bluesky":  { "ok": false, "status": "failed",    "url": null, "error": "…the network's own reason…" }
   }
 }
 ```
@@ -87,7 +87,7 @@ from datetime import datetime, timezone
 
 # Text to several networks, with a first comment on LinkedIn
 fk.posts.create(
-    platforms=["linkedin", "x", "threads", "bluesky"],
+    platforms=["linkedin", "x", "bluesky", "mastodon"],
     caption="We shipped dark mode.",
     options={"linkedin": {"first_comment": "Changelog: https://example.com/changelog"}},
 )
@@ -96,18 +96,18 @@ fk.posts.create(
 fk.posts.create(platforms=["x"], caption="Tomorrow at 9", scheduled_at=datetime(2030, 1, 15, 9, 0, tzinfo=timezone.utc))
 
 # A carousel, under another brand
-fk.posts.create(platforms=["instagram", "linkedin"], caption="Before and after", profile="acme",
+fk.posts.create(platforms=["linkedin", "x"], caption="Before and after", profile="acme",
                 files=["before.jpg", "after.jpg"])
 ```
 
 | Argument | |
 |---|---|
-| `platforms` | Required. `tiktok`, `instagram`, `youtube`, `linkedin`, `facebook`, `x`, `threads`, `pinterest`, `reddit`, `bluesky`, `google-business`, `discord`, `telegram`, `slack`, `mastodon`, `devto`, `hashnode`. Pinterest, Reddit, Google Business and Hashnode are coming soon: the ids are accepted, but those networks can't be connected yet. |
+| `platforms` | Required. `linkedin`, `x`, `bluesky`, `discord`, `telegram`, `slack`, `mastodon`, `devto`. Also accepted, but waiting for the networks' approval, so most accounts can't connect them yet: `tiktok`, `instagram`, `facebook`, `threads`. The types also list `youtube` (web app only: the API refuses it) and networks that are coming soon. |
 | `caption` | The text. Required unless media is attached. |
-| `title` | For networks that use one (YouTube, Dev.to). Defaults to the caption. |
+| `title` | For networks that use one (Dev.to). Defaults to the caption. |
 | `profile` | Brand slug, default `default`. |
 | `scheduled_at` | `datetime` or ISO 8601 string. Omit to publish now. |
-| `options` | Per-network settings keyed by network, typed as `NetworkOptions`: `{"youtube": {"privacy_status": "unlisted"}}`. Unknown fields are rejected by the API, so typos never pass silently. |
+| `options` | Per-network settings keyed by network, typed as `NetworkOptions`: `{"linkedin": {"first_comment": "Link in the comments"}}`. Unknown fields are rejected by the API, so typos never pass silently. |
 | `draft` / `require_approval` | Hold the post for a person to approve in the dashboard. |
 | `files` | Paths, open binary files, or `(name, bytes_or_file)` / `(name, bytes_or_file, content_type)` tuples. Up to 20 files, 512 MB each: one video, several images, or a document. |
 | `wait` | `True` (default) waits until every network has answered. `False` returns as soon as the post is accepted (`?async=1`). |
@@ -116,8 +116,8 @@ fk.posts.create(platforms=["instagram", "linkedin"], caption="Before and after",
 import io
 
 fk.posts.create(
-    platforms=["youtube"], title="Launch", caption="Our launch, in 30 seconds",
-    options={"youtube": {"privacy_status": "unlisted", "tags": ["launch"]}},
+    platforms=["x"], caption="Our launch, in 30 seconds",
+    options={"x": {"reply_settings": "following"}},
     files=[("launch.mp4", io.BytesIO(video_bytes))],
 )
 ```
@@ -135,7 +135,7 @@ if is_held_post(res):
 ### Big uploads: `wait=False` and `posts.wait_for(post_id)`
 
 ```python
-queued = fk.posts.create(platforms=["tiktok", "youtube"], caption="Ep. 12", files=["ep12.mp4"], wait=False)
+queued = fk.posts.create(platforms=["linkedin", "x"], caption="Ep. 12", files=["ep12.mp4"], wait=False)
 post = fk.posts.wait_for(queued["id"])  # polls every 3 s, gives up after 10 minutes
 ```
 
